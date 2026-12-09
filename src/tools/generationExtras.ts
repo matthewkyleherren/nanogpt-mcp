@@ -247,7 +247,11 @@ export const imageEdit = {
 
       return {
         content: [
-          { type: 'text', text: `Edited ${images.length} image${images.length === 1 ? '' : 's'}.` },
+          {
+            type: 'text',
+            // The address goes in the text too: not every client shows structured content.
+            text: [`Edited ${images.length} image${images.length === 1 ? '' : 's'}.`, ...images.map((img) => img.url ?? img.uri ?? img.error ?? '')].filter(Boolean).join('\n'),
+          },
           ...resourceLinks,
         ],
         structuredContent: output,
