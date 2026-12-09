@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": ".",
-  "functions": { "api/mcp.ts": { "maxDuration": 60 } },
+  "functions": { "api/mcp.ts": { "maxDuration": 300 } },
   "rewrites": [{ "source": "/mcp/:token", "destination": "/api/mcp?token=:token" }]
 }
