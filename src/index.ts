@@ -66,22 +66,20 @@ import {
 /**
  * Main entry point
  */
-async function main() {
-  // Load and validate configuration
-  const config = loadConfig();
-  log('info', 'NanoGPT MCP server starting', { baseUrl: config.baseUrl });
-
-  // Create MCP server
+export function createServer(): McpServer {
   const server = new McpServer({
     name: 'nanogpt-mcp',
     version: '1.7.0',
   });
-
-  // Register tools
   registerTools(server);
-
-  // Register resource handlers
   registerResources(server);
+  return server;
+}
+
+async function main() {
+  const config = loadConfig();
+  log('info', 'NanoGPT MCP server starting', { baseUrl: config.baseUrl });
+  const server = createServer();
 
   // Setup graceful shutdown
   setupShutdown();
@@ -309,8 +307,11 @@ function setupShutdown() {
   });
 }
 
-// Run the server
-main().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+// Run the server only when executed directly (not when imported, e.g. by api/mcp.ts)
+import { fileURLToPath } from 'node:url';
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((err) => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  });
+}
