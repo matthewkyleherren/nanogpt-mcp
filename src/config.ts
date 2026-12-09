@@ -25,13 +25,20 @@ export interface Config {
 
 let config: Config | null = null;
 
+// Per-request API key (bring-your-own-key remote deployments)
+import { AsyncLocalStorage } from 'node:async_hooks';
+const apiKeyStore = new AsyncLocalStorage<string>();
+export function runWithApiKey<T>(apiKey: string, fn: () => Promise<T>): Promise<T> {
+  return apiKeyStore.run(apiKey, fn);
+}
+
 /**
  * Validate and load configuration from environment variables.
  * Fails fast with clear error messages (never prints API key).
  */
-export function loadConfig(): Config {
+export function loadConfig(apiKeyOverride?: string): Config {
   const baseUrl = process.env.NANOGPT_BASE_URL || 'https://api.nano-gpt.com';
-  const apiKey = process.env.NANOGPT_API_KEY;
+  const apiKey = apiKeyOverride || process.env.NANOGPT_API_KEY;
 
   // Required variables
   const missing: string[] = [];
@@ -115,7 +122,8 @@ export function getConfig(): Config {
   if (!config) {
     throw new Error('Configuration not loaded. Call loadConfig() first.');
   }
-  return config;
+  const requestKey = apiKeyStore.getStore();
+  return requestKey ? { ...config, apiKey: requestKey } : config;
 }
 
 /**
