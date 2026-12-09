@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import { requestJson, requestRaw, isHttpError, formatErrorMessage } from '../httpClient.js';
 import { getConfig } from '../config.js';
+import { resolveImageInputs } from '../imageInputs.js';
 import { putBase64Image, putMediaBlob } from '../resources.js';
 import { handleToolError, processRawResponse, buildContent, zodToJsonSchema, type ResourceLink } from '../toolUtils.js';
 
@@ -204,14 +205,14 @@ export const aiDetection = {
 
 export const imageEdit = {
   name: 'nanogpt_image_edit',
-  description: 'Edit or inpaint images using NanoGPT image editing models. Provide imageDataUrl or imageDataUrls plus a prompt.',
+  description: 'Edit or inpaint images using NanoGPT image editing models. Provide imageDataUrl or imageDataUrls plus a prompt. Each image is a base64 data URL or a public https address of a PNG, JPEG, WebP or GIF up to 3 MB, which the server fetches.',
   inputSchema: imageEditInputSchema,
   inputJsonSchema: zodToJsonSchema(imageEditInputSchema),
   outputJsonSchema: zodToJsonSchema(genericOutputSchema),
   annotations: { readOnlyHint: false, openWorldHint: true },
   async handler(args: unknown) {
     try {
-      const input = imageEditInputSchema.parse(args);
+      const input = await resolveImageInputs(imageEditInputSchema.parse(args));
       if (!input.imageDataUrl && (!input.imageDataUrls || input.imageDataUrls.length === 0)) {
         throw new McpError(ErrorCode.InvalidParams, 'Provide imageDataUrl or imageDataUrls.');
       }

@@ -6,6 +6,7 @@
 
 import { z } from 'zod';
 import { requestJson } from '../httpClient.js';
+import { resolveImageInputs } from '../imageInputs.js';
 import {
   handleToolError,
   processRawResponse,
@@ -113,7 +114,7 @@ function detectMimeType(base64Data: string): string {
 export async function handler(args: unknown) {
   try {
     // Validate input
-    const input = inputSchema.parse(args);
+    const input = await resolveImageInputs(inputSchema.parse(args));
 
     // Build request body - default to URL format unless explicitly requested
     const requestBody: Record<string, unknown> = {
